@@ -160,16 +160,6 @@ var SCOPE="Warum Frischkauf Druck macht: Euer CO₂ gehört zu Frischkaufs Scope
 var COWVB={"basis": "4.0 7.2 219.0 206.2", "gruen": "2.5 17.2 231.0 195.5", "strat": "-0.5 6.8 266.5 238.0", "komm": "2.5 6.8 283.0 218.5"};var COWWH={"basis": [257.0, 218.0], "gruen": [240.0, 218.0], "strat": [273.0, 248.0], "komm": [287.0, 228.0]};
 var AMPN=['Klima','Wirtschaft','Akzeptanz'],AW={g:'läuft gut',y:'wackelt',r:'kritisch'};
 var KEY='brenntaler-spiel-v1';
-var LOG_URL='https://script.google.com/macros/s/AKfycbxD-wc0LLzI8VQIf0mTmxIx8jDxE7bpx_7AXWis1OnAa2zo0_ssK5AcnuIzUx9krCk/exec';
-var sid=(function(){var r=Math.random().toString(36).slice(2,10);try{var x=localStorage.getItem('brenntaler-sid');if(x)return x;localStorage.setItem('brenntaler-sid',r)}catch(e){}return r})();
-var lastLog=(function(){try{return localStorage.getItem('brenntaler-last')||''}catch(e){return ''}})();
-var sendLog=function(d){
-  if(!/^https?:\/\//.test(LOG_URL))return;
-  var key=d.g+'-'+d.at+'-'+d.ph;if(key===lastLog)return;lastLog=key;try{localStorage.setItem('brenntaler-last',key)}catch(e){}
-  var body=JSON.stringify({g:d.g,at:d.at,ph:d.ph,sid:sid});
-  if(window.fetch){try{fetch(LOG_URL,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,cache:'no-store',headers:{'Content-Type':'text/plain'},body:body})['catch'](function(){});return}catch(e){}}
-  try{if(navigator.sendBeacon)navigator.sendBeacon(LOG_URL,body)}catch(e){}
-};
 var app=document.getElementById('app'),badge=document.getElementById('badge'),journey=document.getElementById('journey'),resetBtn=document.getElementById('reset');
 var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#16233a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var cow=function(k,cls,lab){return '<svg class="'+(cls||'')+'" viewBox="'+COWVB[k]+'"'+(lab?' role="img" aria-label="'+lab+'"':' aria-hidden="true"')+'><use href="#cow-'+k+'" xlink:href="#cow-'+k+'" width="'+COWWH[k][0]+'" height="'+COWWH[k][1]+'"/></svg>'};
@@ -225,7 +215,7 @@ var render=function(first){
   pick=null;
   if(!st)renderStart();else if(st.ph==='p')renderProtocol(st.at);else if(st.ph==='e')renderEnd(st.at);else renderChoose(st.at);
   if(st&&st.g===7){app.insertAdjacentHTML('afterbegin','<button type="button" class="stepback" id="stepback">← Einen Schritt zurück <small>(nur Prof)</small></button>');document.getElementById('stepback').addEventListener('click',function(){st=prevState(st);render()})}
-  chrome();save();if(st)sendLog(st);
+  chrome();save();
   if(!first){window.scrollTo(0,0);var h=app.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){h.focus()}}}
 };
 
@@ -278,7 +268,7 @@ var renderEnd=function(id){
 var armT=null;
 resetBtn.addEventListener('click',function(){
   if(!resetBtn.classList.contains('armed')){resetBtn.classList.add('armed');resetBtn.textContent='Wirklich neu starten? Nochmal tippen';clearTimeout(armT);armT=setTimeout(function(){resetBtn.classList.remove('armed');resetBtn.textContent='Spiel neu starten'},4000);return}
-  clearTimeout(armT);resetBtn.classList.remove('armed');resetBtn.textContent='Spiel neu starten';if(st)sendLog({g:st.g,at:'-',ph:'x'});st=null;try{localStorage.removeItem(KEY)}catch(e){}render();
+  clearTimeout(armT);resetBtn.classList.remove('armed');resetBtn.textContent='Spiel neu starten';st=null;try{localStorage.removeItem(KEY)}catch(e){}render();
 });
 window.addEventListener('hashchange',function(){var h=fromHash();if(st&&h&&hashOf(h)===hashOf(st))return;if(!st&&(location.hash==='#neu'||!location.hash))return;save()});
 var rzT=null;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){if(st){var y=st.ph==='e'?6:st.ph==='p'?yearOf(st.at)-2:yearOf(st.at);journey.innerHTML=land(y,false)}else{var h=app.querySelector('.hero');if(h)h.innerHTML=land(-1,true)}},150)});
