@@ -138,6 +138,12 @@ footer{max-width:680px;margin:0 auto;padding:10px 16px 34px;display:flex;flex-wr
 @media (max-width:420px){.withcow svg{width:76px}.front svg{width:112px}}
 @media (max-width:380px){.grp{font-size:21px;min-height:56px}.code{font-size:36px}.story p{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.lamp i{animation:none}.flip .in,.opt,.btn{transition:none}}
+.wait{background:#eaf2fa;border:2px dashed var(--accent);border-radius:14px;padding:16px;margin-top:18px;text-align:center}
+.wait .stop{display:inline-block;background:var(--r);color:#fff;font-weight:700;font-size:14px;letter-spacing:.04em;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.wait h2{font-size:20px;margin-bottom:6px}
+.wait p{margin:0}
+.btn.locked{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.armed{background:var(--r);color:#fff}
 .proto{font-family:"Bitter",Georgia,serif;font-size:17px;line-height:1.5;margin-top:6px}
 .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--ink);text-align:center;line-height:1.1}
 .rules li b{display:block;font-family:"Bitter",Georgia,serif;font-size:15px;margin-bottom:2px}
@@ -228,7 +234,7 @@ var renderStart=function(){
   (saved?'<div class="card resume"><p><b>Gespeicherter Spielstand</b><br>'+gname(saved.g)+' · '+where(saved)+'</p><button class="btn" type="button" id="cont">Weiterspielen</button></div>':'')+
   '<div class="sec"><h2>Welche Gruppe seid ihr?</h2><div class="groups">'+[1,2,3,4,5,6].map(function(n){return '<button class="grp" type="button" data-g="'+n+'" aria-pressed="false"><small>Gruppe</small>'+n+'</button>'}).join('')+'<button class="grp prof" type="button" data-g="7" aria-pressed="false">Prof / Gast</button></div></div>'+
   '<div class="bar"><button class="btn" type="button" id="go" disabled>Spiel starten</button></div>'+
-  '<div class="card how"><h2>So läuft’s</h2><ol><li>Der Vorstand hat das Handy, liest vor und tippt.</li><li>Alle sprechen aus ihrer Rolle, eine Entscheidungshilfe aus den bisherigen Sessions hilft.</li><li>Am Ende jeder Runde entscheidet der Vorstand. Zurück geht nicht.</li></ol></div>';
+  '<div class="card how"><h2>So läuft’s</h2><ol><li>Der Vorstand hat das Handy, liest vor und tippt.</li><li>Alle sprechen aus ihrer Rolle, eine Entscheidungshilfe aus den bisherigen Sessions hilft.</li><li>Am Ende jeder Runde entscheidet der Vorstand. Zurück geht nicht.</li><li>Danach notiert ihr den Protokollsatz und wartet aufs Go der Spielleitung, bevor ihr das Ergebnis aufdeckt. Nach der letzten Runde geht’s direkt zur Endkarte.</li></ol></div>';
   var go=document.getElementById('go');
   app.querySelector('.groups').addEventListener('click',function(e){var b=e.target.closest('.grp');if(!b)return;g=+b.getAttribute('data-g');var all=app.querySelectorAll('.grp');for(var i=0;i<all.length;i++)all[i].setAttribute('aria-pressed',all[i]===b?'true':'false');go.disabled=false;go.textContent=g===7?'Als Prof / Gast starten':'Als Gruppe '+g+' starten'});
   go.addEventListener('click',function(){if(!g)return;st={g:g,at:'S',ph:'c'};render()});
@@ -251,12 +257,18 @@ var renderChoose=function(id){
   fix.addEventListener('click',function(){if(!pick)return;st={g:st.g,at:pick,ph:'p'};render()});
 };
 
+var LOCKTXT=function(leaf){return 'Nach dem Go: '+(leaf?'Endkarte':'Ergebnis')+' aufdecken'};
 var renderProtocol=function(id){
   var leaf=isLeaf(id);
   app.innerHTML='<p class="kick">Runde '+id.length+' · Entscheidung festgelegt</p>'+H1(esc(N[id][0]))+'<div class="card story"><p>'+esc(N[id][1])+'</p></div>'+
   '<div class="remind"><h2>Erst ins Protokoll</h2><p>Der Vorstand ergänzt diesen Satz:</p><p class="proto">„Wir entscheiden uns für <b>„'+esc(N[id][0])+'“</b>, weil wir damit <span class="gap">…</span> erreichen wollen. Dafür nehmen wir <span class="gap">…</span> in Kauf.“</p></div>'+
-  '<div class="bar"><button class="btn" type="button" id="reveal">'+(leaf?'Endkarte aufdecken':'Ergebnis aufdecken')+'</button><p class="note">'+(leaf?'Springt zu Jahr 6.':'Springt zu Jahr '+yearOf(id)+'.')+'</p></div>';
-  document.getElementById('reveal').addEventListener('click',function(){st={g:st.g,at:id,ph:leaf?'e':'c'};render()});
+  (leaf?'<div class="bar"><button class="btn" type="button" id="reveal">Endkarte aufdecken</button><p class="note">Springt zu Jahr 6.</p></div>':
+  '<div class="wait" role="status"><span class="stop">STOPP</span><h2>Wartet auf das Go der Spielleitung</h2><p>Erst besprechen wir im Plenum gemeinsam die Entscheidungen von Jahr '+(yearOf(id)-2)+'. Deckt das Ergebnis erst auf, wenn die Spielleitung „Go“ sagt.</p></div>'+
+  '<div class="bar"><button class="btn locked" type="button" id="reveal">'+LOCKTXT(false)+'</button><p class="note">Tippt erst nach dem Go. Springt zu Jahr '+yearOf(id)+'.</p></div>');
+  var rv=document.getElementById('reveal'),rvT=null;
+  rv.addEventListener('click',function(){
+    if(!leaf&&!rv.classList.contains('armed')){rv.classList.add('armed');rv.classList.remove('locked');rv.textContent='Go bekommen? Dann nochmal tippen';clearTimeout(rvT);rvT=setTimeout(function(){rv.classList.remove('armed');rv.classList.add('locked');rv.textContent=LOCKTXT(false)},4000);return}
+    clearTimeout(rvT);st={g:st.g,at:id,ph:leaf?'e':'c'};render()});
 };
 
 var renderEnd=function(id){
