@@ -147,7 +147,7 @@ footer{max-width:680px;margin:0 auto;padding:10px 16px 34px;display:flex;flex-wr
 .proto{font-family:"Bitter",Georgia,serif;font-size:17px;line-height:1.5;margin-top:6px}
 .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--ink);text-align:center;line-height:1.1}
 .rules li b{display:block;font-family:"Bitter",Georgia,serif;font-size:15px;margin-bottom:2px}
- 
+ 
 </style>
 </head>
 <body>
@@ -212,7 +212,7 @@ var RULES='<ol class="rules"><li><b>Lage</b> Der Vorstand liest vor, was sich ve
 var hintBox=function(id){var h=HINT[id];return '<button type="button" class="flip" aria-expanded="false"><span class="in"><span class="face front">'+cow('strat')+'<span class="label"><b>Entscheidungshilfe</b><small>aus '+esc(TH[h[0]])+'</small><span class="pill">Optional: antippen zum Umdrehen</span></span></span><span class="face back" aria-hidden="true"><span class="tag">Entscheidungshilfe</span><p>'+esc(h[1])+'</p><p class="q">'+esc(h[2])+'</p><span class="ref">vgl. '+esc(TH[h[0]])+' · antippen zum Zurückdrehen</span></span></span></button>'};
 var bindFlip=function(){var f=app.querySelector('.flip');if(!f)return;f.addEventListener('click',function(){var on=f.classList.toggle('on');f.setAttribute('aria-expanded',on?'true':'false');f.querySelector('.back').setAttribute('aria-hidden',on?'false':'true');f.querySelector('.front').setAttribute('aria-hidden',on?'true':'false')})};
 var amps=function(a){return '<div class="amps">'+a.split('').map(function(c,i){return '<div class="lamp '+c+'" role="img" aria-label="'+AMPN[i]+': '+AW[c]+'"><i></i><b>'+AMPN[i]+'</b><span>'+AW[c]+'</span></div>'}).join('')+'</div><p class="cap">Klima: grün ab −40\u00a0%, gelb ab −15\u00a0% CO₂ in Brenntalers Lieferkette<br>Die drei Dimensionen der Nachhaltigkeit: ökologisch, ökonomisch, sozial · vgl. '+esc(TH.t1)+'</p>'};
- 
+ 
 var chrome=function(){
   badge.hidden=!st;if(st)badge.textContent=gname(st.g);
   journey.hidden=!st;
@@ -227,7 +227,7 @@ var render=function(first){
   chrome();save();
   if(!first){window.scrollTo(0,0);var h=app.querySelector('h1');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){h.focus()}}}
 };
- 
+ 
 var renderStart=function(){
   var saved=loadSaved(),g=0;
   app.innerHTML=H1('Brenntaler Milch:<br>Ihr entscheidet.')+'<p class="lead">Ihr seid der Krisenrat einer Molkerei, die sich verändern muss. Drei Runden, drei Entscheidungen, sechs Jahre.</p><div class="hero">'+land(-1,true)+'</div>'+
@@ -240,7 +240,7 @@ var renderStart=function(){
   go.addEventListener('click',function(){if(!g)return;st={g:g,at:'S',ph:'c'};render()});
   var c=document.getElementById('cont');if(c)c.addEventListener('click',function(){st=saved;render()});
 };
- 
+ 
 var renderChoose=function(id){
   var r=id==='S'?1:id.length+1,top;
   if(id==='S'){
@@ -256,7 +256,7 @@ var renderChoose=function(id){
   app.querySelector('.opts').addEventListener('click',function(e){var b=e.target.closest('.opt');if(!b)return;pick=b.getAttribute('data-id');var all=app.querySelectorAll('.opt');for(var i=0;i<all.length;i++)all[i].setAttribute('aria-pressed',all[i]===b?'true':'false');fix.disabled=false;fix.textContent='„'+N[pick][0]+'“ festlegen';try{var rc=fix.getBoundingClientRect();if(rc.bottom>window.innerHeight-8)fix.scrollIntoView({block:'center',behavior:'smooth'})}catch(err){}});
   fix.addEventListener('click',function(){if(!pick)return;st={g:st.g,at:pick,ph:'p'};render()});
 };
- 
+ 
 var LOCKTXT=function(leaf){return 'Nach dem Go: '+(leaf?'Endkarte':'Ergebnis')+' aufdecken'};
 var renderProtocol=function(id){
   var leaf=isLeaf(id);
@@ -270,7 +270,7 @@ var renderProtocol=function(id){
     if(!leaf&&!rv.classList.contains('armed')){rv.classList.add('armed');rv.classList.remove('locked');rv.textContent='Go bekommen? Dann nochmal tippen';clearTimeout(rvT);rvT=setTimeout(function(){rv.classList.remove('armed');rv.classList.add('locked');rv.textContent=LOCKTXT(false)},4000);return}
     clearTimeout(rvT);st={g:st.g,at:id,ph:leaf?'e':'c'};render()});
 };
- 
+ 
 var renderEnd=function(id){
   var n=N[id],steps=[id.charAt(0),id.slice(0,2),id];
   app.innerHTML='<p class="kick">Jahr 6 · Endkarte</p>'+H1(LATER[6])+'<span class="chip">Letzte Entscheidung: '+esc(n[0])+'</span>'+amps(n[3])+
@@ -279,7 +279,7 @@ var renderEnd=function(id){
   '<div class="card"><h2>Theorie-Check</h2><p>Diese Entscheidungshilfen hattet ihr:</p><ul class="recap">'+['S',steps[0],steps[1]].map(function(s,i){var h=HINT[s];return '<li><b>Runde '+(i+1)+': '+esc(TH[h[0]])+'</b>'+esc(h[2])+'</li>'}).join('')+'</ul><p style="margin-top:10px"><b>Besprecht kurz:</b> Welche Entscheidungshilfe hat sich in eurem Weg bestätigt? Welches Hemmnis vom Start hat euren Weg am stärksten geprägt, und welche Entscheidung hat darauf reagiert?</p></div>'+
   '<div class="remind withcow"><div><h2>Zum Schluss</h2><p>Wartet auf die Spielleitung.</p></div>'+cow('komm')+'</div>';
 };
- 
+ 
 var armT=null;
 resetBtn.addEventListener('click',function(){
   if(!resetBtn.classList.contains('armed')){resetBtn.classList.add('armed');resetBtn.textContent='Wirklich neu starten? Nochmal tippen';clearTimeout(armT);armT=setTimeout(function(){resetBtn.classList.remove('armed');resetBtn.textContent='Spiel neu starten'},4000);return}
@@ -290,8 +290,8 @@ var rzT=null;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=s
 st=fromHash();
 render(true);
 }
- 
+ 
 </script>
 </body>
 </html>
- 
+ 
